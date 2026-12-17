@@ -237,6 +237,8 @@ enum LunarEngine {
     static let vietnamTimeZone = TimeZone(identifier: "Asia/Ho_Chi_Minh")
         ?? TimeZone(secondsFromGMT: 7 * 3600)!
 
+    static let vietnamUtcOffset = 7.0
+
     static func dayDetail(for date: SwiftSolarDate) -> SwiftDayDetail {
         let kt = VietnameseLunarCalendar.shared.getDayDetail(
             solar: date.toKotlin(),
@@ -248,7 +250,7 @@ enum LunarEngine {
     static func solarToLunar(_ date: SwiftSolarDate) -> SwiftLunarDate {
         let kt = VietnameseLunarCalendar.shared.solarToLunar(
             solar: date.toKotlin(),
-            timeZone: VietnameseLunarCalendar.shared.VIETNAM_TIMEZONE
+            timeZone: vietnamUtcOffset
         )
         return SwiftLunarDate(from: kt)
     }
@@ -259,7 +261,7 @@ enum LunarEngine {
             lunarMonth: Int32(month),
             lunarYear: Int32(year),
             isLeapMonth: isLeapMonth,
-            timeZone: VietnameseLunarCalendar.shared.VIETNAM_TIMEZONE
+            timeZone: vietnamUtcOffset
         )
         guard kt.year > 0 else { return nil }
         return SwiftSolarDate(from: kt)
