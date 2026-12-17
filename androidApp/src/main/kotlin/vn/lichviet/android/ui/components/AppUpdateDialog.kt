@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -92,12 +93,35 @@ fun AppUpdateDialog(
         }
     }
 
+    LaunchedEffect(Unit) {
+        AppUpdateManager.installEvents.collect { event ->
+            when (event) {
+                AppUpdateManager.InstallSessionEvent.Success -> onDismiss()
+                AppUpdateManager.InstallSessionEvent.Aborted -> Unit
+                is AppUpdateManager.InstallSessionEvent.Failed -> {
+                    uiState = UpdateDownloadUiState.Failed(event.message)
+                }
+            }
+        }
+    }
+
     fun installOrRequestPermission(apkFile: File) {
+        if (!AppUpdateManager.verifyApkSignatureMatchesInstalled(context, apkFile)) {
+            uiState = UpdateDownloadUiState.Failed(
+                "Chữ ký APK trên GitHub khác với bản đang cài trên máy nên Android chặn cài đè. Hãy cài lại bản phát hành có cùng release keystore hoặc cấu hình 4 secret SIGNING_* trên GitHub."
+            )
+            return
+        }
         if (AppUpdateManager.canInstallPackages(context)) {
             uiState = UpdateDownloadUiState.ReadyToInstall(apkFile)
-            val launched = AppUpdateManager.launchApkInstaller(context, apkFile)
-            if (!launched) {
-                uiState = UpdateDownloadUiState.Failed("Không thể mở trình cài đặt APK.")
+            scope.launch {
+                val sessionResult = AppUpdateManager.installApkViaPackageInstaller(context, apkFile)
+                if (sessionResult.isFailure) {
+                    val launched = AppUpdateManager.launchApkInstaller(context, apkFile)
+                    if (!launched) {
+                        uiState = UpdateDownloadUiState.Failed("Không thể mở trình cài đặt APK.")
+                    }
+                }
             }
         } else {
             uiState = UpdateDownloadUiState.NeedsInstallPermission(apkFile)
@@ -231,8 +255,11 @@ fun AppUpdateDialog(
                     color = IosBackground,
                     modifier = Modifier.fillMaxWidth()
                 ) {
+                    val cleanNotes = remember(release.changelog) {
+                        AppUpdateManager.cleanChangelogMarkdown(release.changelog)
+                    }
                     Text(
-                        text = release.changelog.ifBlank {
+                        text = cleanNotes.ifBlank {
                             "Phiên bản mới cải thiện hiệu năng, độ ổn định và trải nghiệm Lịch Việt."
                         },
                         style = MaterialTheme.typography.bodySmall,

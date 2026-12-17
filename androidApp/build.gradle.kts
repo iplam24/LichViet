@@ -26,11 +26,15 @@ android {
     val keystorePropsFile = rootProject.file("keystore.properties")
     val keystoreProps = Properties().apply {
         if (keystorePropsFile.exists()) {
-            keystorePropsFile.inputStream().use { load(it) }
+            val raw = Properties()
+            keystorePropsFile.bufferedReader(Charsets.UTF_8).use { raw.load(it) }
+            raw.stringPropertyNames().forEach { k ->
+                setProperty(k.trimStart('\uFEFF').trim(), raw.getProperty(k)?.trim() ?: "")
+            }
         }
     }
     val signingStorePath = keystoreProps.getProperty("storeFile")
-        ?: System.getenv("SIGNING_STORE_FILE")
+        ?: System.getenv("SIGNING_STORE_FILE")?.takeIf { it.isNotBlank() }
     val signingStorePassword = keystoreProps.getProperty("storePassword")
         ?: System.getenv("SIGNING_STORE_PASSWORD")
     val signingKeyAlias = keystoreProps.getProperty("keyAlias")

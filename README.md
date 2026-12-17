@@ -67,8 +67,11 @@
   - `ui/`: 4 tab giữ trạng thái (`TodayScreen`, `MonthCalendarScreen`, `ToolsScreen`, `SettingsScreen`) cùng thanh `IosLiquidGlassTabBar`, `FestiveHeroCanvas` và `AppUpdateDialog`.
   - `data/`: `HolidayDatabaseHelper` (SQLite lưu ngày lễ + sự kiện cá nhân), `CalendarDataCache`, `PreferencesManager`, `PublicCalendarSyncService` (tự đồng bộ lịch công khai ICS ở nền).
   - `notification/`: `EventReminderScheduler`, `EventReminderReceiver`, `DailyNotificationScheduler`, `DailyNotificationReceiver`, `BootReceiver`.
-  - `update/`: `AppUpdateManager` (gọi GitHub Releases API, tải `.apk` về `cacheDir/updates/`, mở trình cài đặt qua `FileProvider`).
+  - `update/`: `AppUpdateManager` & `ApkInstallResultReceiver` (kiểm tra GitHub Releases API, đối chiếu chữ ký, tải `.apk` về `cacheDir/updates/`, cài qua `PackageInstaller` / `FileProvider`).
   - `widget/` & `icon/`: 4 Widget màn hình chính và `DynamicIconManager`.
+- **`iosApp/` (SwiftUI — iOS 17+)**:
+  - Dùng chung framework `LichVietShared` biên dịch từ module `shared/`.
+  - Giao diện SwiftUI đầy đủ 4 tab (`TodayView`, `MonthCalendarView`, `ToolsView`, `SettingsView`), thanh `LiquidGlassTabBar` hỗ trợ kéo vuốt, `FestiveHeroCard` (Canvas động), nhắc hẹn cục bộ qua `UNUserNotificationCenter`, và `IosUpdateChecker` kiểm tra GitHub Releases.
 
 ---
 
@@ -83,6 +86,9 @@ gradle :androidApp:assembleDebug
 
 # Build APK release (dùng keystore.properties nếu có)
 gradle :androidApp:assembleRelease
+
+# Trên macOS: sinh Xcode project cho ứng dụng SwiftUI iOS và build
+cd iosApp && xcodegen generate && open LichViet.xcodeproj
 ```
 
 ---

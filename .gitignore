@@ -30,6 +30,13 @@ desktop.ini
 *.swp
 *~
 
+# iOS / Xcode generated files
+iosApp/*.xcodeproj/
+iosApp/build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
 # Secrets, signing keys & environment files
 *.jks
 *.keystore

@@ -156,6 +156,11 @@
             android:name=".notification.EventReminderReceiver"
             android:exported="false" />
 
+        <!-- System PackageInstaller session callback receiver -->
+        <receiver
+            android:name=".update.ApkInstallResultReceiver"
+            android:exported="false" />
+
         <!-- Reschedule notifications, update dynamic icon & refresh widgets on boot / midnight / date change -->
         <receiver
             android:name=".notification.BootReceiver"
