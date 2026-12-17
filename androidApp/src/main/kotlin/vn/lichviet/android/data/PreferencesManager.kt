@@ -37,6 +37,14 @@ class PreferencesManager(context: Context) {
         get() = prefs.getLong(KEY_LAST_SYNC, 0L)
         set(value) = prefs.edit().putLong(KEY_LAST_SYNC, value).apply()
 
+    var lastUpdateCheckMillis: Long
+        get() = prefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
+        set(value) = prefs.edit().putLong(KEY_LAST_UPDATE_CHECK, value).apply()
+
+    var skippedUpdateVersion: String
+        get() = prefs.getString(KEY_SKIPPED_UPDATE_VERSION, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_SKIPPED_UPDATE_VERSION, value).apply()
+
     companion object {
         private const val KEY_NOTIF_ENABLED = "daily_notif_enabled"
         private const val KEY_NOTIF_HOUR = "notif_hour"
@@ -46,5 +54,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_SHOW_FOLK_CALENDAR = "show_folk_calendar"
         private const val KEY_SHOW_AUSPICIOUS_HOURS = "show_auspicious_hours"
         private const val KEY_LAST_SYNC = "last_sync_millis"
+        private const val KEY_LAST_UPDATE_CHECK = "last_update_check_millis"
+        private const val KEY_SKIPPED_UPDATE_VERSION = "skipped_update_version"
     }
 }

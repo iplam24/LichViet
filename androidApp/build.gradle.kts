@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.kotlinAndroid)
@@ -12,12 +14,57 @@ android {
         applicationId = "vn.lichviet.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = (project.findProperty("appVersionCode") as? String)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("appVersionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.0.0"
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    val keystorePropsFile = rootProject.file("keystore.properties")
+    val keystoreProps = Properties().apply {
+        if (keystorePropsFile.exists()) {
+            keystorePropsFile.inputStream().use { load(it) }
+        }
+    }
+    val signingStorePath = keystoreProps.getProperty("storeFile")
+        ?: System.getenv("SIGNING_STORE_FILE")
+    val signingStorePassword = keystoreProps.getProperty("storePassword")
+        ?: System.getenv("SIGNING_STORE_PASSWORD")
+    val signingKeyAlias = keystoreProps.getProperty("keyAlias")
+        ?: System.getenv("SIGNING_KEY_ALIAS")
+    val signingKeyPassword = keystoreProps.getProperty("keyPassword")
+        ?: System.getenv("SIGNING_KEY_PASSWORD")
+    val resolvedStoreFile = signingStorePath?.takeIf { it.isNotBlank() }?.let { path ->
+        val f = file(path)
+        if (f.exists()) f else rootProject.file(path).takeIf { it.exists() }
+    }
+    val hasReleaseSigning = resolvedStoreFile != null &&
+        !signingStorePassword.isNullOrBlank() &&
+        !signingKeyAlias.isNullOrBlank() &&
+        !signingKeyPassword.isNullOrBlank()
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = resolvedStoreFile
+                storePassword = signingStorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+        }
     }
 
     compileOptions {

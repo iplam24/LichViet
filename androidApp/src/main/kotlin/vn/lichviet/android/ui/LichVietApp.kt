@@ -68,12 +68,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import vn.lichviet.android.BuildConfig
 import vn.lichviet.android.data.CalendarDataCache
 import vn.lichviet.android.data.HolidayDatabaseHelper
 import vn.lichviet.android.data.PersonalEvent
 import vn.lichviet.android.data.PreferencesManager
 import vn.lichviet.android.data.PublicCalendarSyncService
 import vn.lichviet.android.notification.EventReminderScheduler
+import vn.lichviet.android.ui.components.AppUpdateDialog
 import vn.lichviet.android.ui.components.ColdLaunchSplashState
 import vn.lichviet.android.ui.components.LichVietSplashOverlay
 import vn.lichviet.android.ui.components.PersonalEventEditorDialog
@@ -85,6 +87,9 @@ import vn.lichviet.android.ui.theme.FestiveThemeResolver
 import vn.lichviet.android.ui.theme.InkSecondary
 import vn.lichviet.android.ui.theme.LichVietTheme
 import vn.lichviet.android.ui.theme.LocalFestiveTheme
+import vn.lichviet.android.update.AppReleaseInfo
+import vn.lichviet.android.update.AppUpdateManager
+import vn.lichviet.android.update.UpdateCheckResult
 import vn.lichviet.android.widget.TodayLunarWidgetProvider
 import vn.lichviet.android.widget.WideLunarWidgetProvider
 import vn.lichviet.shared.DayDetail
@@ -134,6 +139,8 @@ fun LichVietApp(initialPreviewDate: SolarDate? = null) {
     // Personal event editor dialog state
     var editorDate by remember { mutableStateOf<SolarDate?>(null) }
     var editingEvent by remember { mutableStateOf<PersonalEvent?>(null) }
+    var pendingUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
+    var isAutoUpdatePrompt by remember { mutableStateOf(false) }
 
     // Prewarm current month & upcoming data off the main thread so tab switches are instant
     LaunchedEffect(todaySolar) {
@@ -156,6 +163,23 @@ fun LichVietApp(initialPreviewDate: SolarDate? = null) {
                 dataVersion++
                 TodayLunarWidgetProvider.updateAll(context)
                 WideLunarWidgetProvider.updateAll(context)
+            }
+        }
+    }
+
+    // Silent background check for new GitHub Release (at most once per 24h)
+    LaunchedEffect(Unit) {
+        val now = System.currentTimeMillis()
+        val oneDayMs = 24L * 60L * 60L * 1000L
+        if (now - prefs.lastUpdateCheckMillis >= oneDayMs) {
+            delay(4_000L)
+            val result = AppUpdateManager.checkLatestRelease(BuildConfig.VERSION_NAME)
+            prefs.lastUpdateCheckMillis = System.currentTimeMillis()
+            if (result is UpdateCheckResult.UpdateAvailable &&
+                result.release.versionName != prefs.skippedUpdateVersion
+            ) {
+                isAutoUpdatePrompt = true
+                pendingUpdate = result.release
             }
         }
     }
@@ -297,6 +321,18 @@ fun LichVietApp(initialPreviewDate: SolarDate? = null) {
         )
     }
 
+    pendingUpdate?.let { release ->
+        AppUpdateDialog(
+            release = release,
+            allowSkipVersion = isAutoUpdatePrompt,
+            onDismiss = { pendingUpdate = null },
+            onSkipVersion = { skippedVersion ->
+                prefs.skippedUpdateVersion = skippedVersion
+                pendingUpdate = null
+            }
+        )
+    }
+
     // Subtle calm fade on tab switch without dizzy slide/scale transforms
     var previousTab by remember { mutableStateOf(currentTab) }
     val tabAlpha = remember { Animatable(1f) }
@@ -390,6 +426,10 @@ fun LichVietApp(initialPreviewDate: SolarDate? = null) {
                             onDisplaySettingsChanged = { folk, hours ->
                                 showFolkCalendar = folk
                                 showAuspiciousHours = hours
+                            },
+                            onUpdateFound = { release ->
+                                isAutoUpdatePrompt = false
+                                pendingUpdate = release
                             }
                         )
                     }

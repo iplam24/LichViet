@@ -34,7 +34,9 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +59,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import vn.lichviet.android.BuildConfig
 import vn.lichviet.android.data.PreferencesManager
 import vn.lichviet.android.icon.DynamicIconManager
 import vn.lichviet.android.notification.DailyNotificationScheduler
@@ -74,6 +79,9 @@ import vn.lichviet.android.ui.theme.IosGreen
 import vn.lichviet.android.ui.theme.LocalFestiveTheme
 import vn.lichviet.android.ui.theme.SoftBorder
 import vn.lichviet.android.ui.theme.WarmGold
+import vn.lichviet.android.update.AppReleaseInfo
+import vn.lichviet.android.update.AppUpdateManager
+import vn.lichviet.android.update.UpdateCheckResult
 import java.util.Locale
 
 private const val SOURCE_REPO_URL = "https://github.com/iplam24/LichViet"
@@ -82,10 +90,12 @@ private const val CONTACT_EMAIL = "vxlcontact143@gmail.com"
 @Composable
 fun SettingsScreen(
     prefs: PreferencesManager,
-    onDisplaySettingsChanged: (showFolkCalendar: Boolean, showAuspiciousHours: Boolean) -> Unit = { _, _ -> }
+    onDisplaySettingsChanged: (showFolkCalendar: Boolean, showAuspiciousHours: Boolean) -> Unit = { _, _ -> },
+    onUpdateFound: (AppReleaseInfo) -> Unit = {}
 ) {
     val context = LocalContext.current
     val festive = LocalFestiveTheme.current
+    val scope = rememberCoroutineScope()
     var notifEnabled by remember { mutableStateOf(prefs.dailyNotificationEnabled) }
     var notifHour by remember { mutableIntStateOf(prefs.notificationHour) }
     var notifMinute by remember { mutableIntStateOf(prefs.notificationMinute) }
@@ -95,6 +105,8 @@ fun SettingsScreen(
     var splashEnabled by remember { mutableStateOf(prefs.splashEnabled) }
     var showFolkCalendar by remember { mutableStateOf(prefs.showFolkCalendar) }
     var showAuspiciousHours by remember { mutableStateOf(prefs.showAuspiciousHours) }
+    var isCheckingUpdate by remember { mutableStateOf(false) }
+    var updateStatusText by remember { mutableStateOf("Kiểm tra bản mới từ GitHub Releases") }
 
     val formattedTime = remember(notifHour, notifMinute) {
         String.format(Locale.US, "%02d:%02d", notifHour, notifMinute)
@@ -377,7 +389,7 @@ fun SettingsScreen(
                                         color = InkPrimary
                                     )
                                     Text(
-                                        text = "Phiên bản 1.0",
+                                        text = "Phiên bản ${BuildConfig.VERSION_NAME}",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = festive.accentDark
                                     )
@@ -389,6 +401,64 @@ fun SettingsScreen(
                                 lineHeight = 19.sp,
                                 color = InkSecondary
                             )
+                        }
+
+                        IosHairlineDivider(startIndent = true)
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = !isCheckingUpdate) {
+                                    isCheckingUpdate = true
+                                    updateStatusText = "Đang kiểm tra..."
+                                    scope.launch {
+                                        val result = AppUpdateManager.checkLatestRelease(BuildConfig.VERSION_NAME)
+                                        prefs.lastUpdateCheckMillis = System.currentTimeMillis()
+                                        when (result) {
+                                            is UpdateCheckResult.UpdateAvailable -> {
+                                                updateStatusText = "Có bản mới v${result.release.versionName}"
+                                                onUpdateFound(result.release)
+                                            }
+                                            is UpdateCheckResult.UpToDate -> {
+                                                updateStatusText = "Đang ở bản mới nhất (v${result.currentVersion})"
+                                            }
+                                            is UpdateCheckResult.NoReleasePublished -> {
+                                                updateStatusText = "Chưa có bản phát hành trên GitHub"
+                                            }
+                                            is UpdateCheckResult.Error -> {
+                                                updateStatusText = result.message
+                                            }
+                                        }
+                                        isCheckingUpdate = false
+                                    }
+                                }
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            SettingsIconBadge(
+                                icon = Icons.Rounded.SystemUpdate,
+                                tint = IosGreen
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Kiểm tra cập nhật",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = InkPrimary
+                                )
+                                Text(
+                                    text = updateStatusText,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = InkSecondary
+                                )
+                            }
+                            if (isCheckingUpdate) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = festive.accent
+                                )
+                            }
                         }
 
                         IosHairlineDivider(startIndent = true)
