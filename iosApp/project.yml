@@ -19,8 +19,8 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: LichViet
-    info:
-      path: LichViet/Info.plist
+        excludes:
+          - Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: vn.lichviet.ios
