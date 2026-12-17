@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Full-bleed crisp white sheet -->
+    <path android:fillColor="#FFFFFF" android:pathData="M0,0h108v108h-108z" />
+
+    <!-- Coral-red header band + deeper bottom edge -->
+    <path android:fillColor="#E53935" android:pathData="M0,0h108v36.5h-108z" />
+    <path android:fillColor="#C62828" android:pathData="M0,36h108v2.5h-108z" />
+
+    <!-- Subtle warm hill/lotus waves at the bottom -->
+    <path android:fillColor="#FFF0EC" android:pathData="M0,84 Q27,76 54,83 T108,80 L108,108 L0,108 Z" />
+    <path android:fillColor="#FFE0D9" android:pathData="M0,90 Q32,83 62,89 T108,87 L108,108 L0,108 Z" />
+
+    <!-- White vector lettering "LỊCH VIỆT" centered in header safe zone -->
+    <path android:pathData="M27,23.2 L27,31.4 L31.6,31.4" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M34.6,23.2 L34.6,31.4" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" />
+    <path android:fillColor="#FFFFFF" android:pathData="M34.6,33.3a1.05,1.05 0 1,0 0,2.1a1.05,1.05 0 1,0 0,-2.1z" />
+    <path android:pathData="M42.8,24.4 C41.9,23.3 40.2,23.0 38.9,23.7 C37.4,24.5 37.2,26.1 37.2,27.3 C37.2,28.8 37.5,30.2 39.0,31.0 C40.3,31.7 42.0,31.3 42.8,30.2" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M45.6,23.2 L45.6,31.4 M50.6,23.2 L50.6,31.4 M45.6,27.3 L50.6,27.3" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M56.0,23.2 L58.8,31.4 L61.6,23.2" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M64.6,23.2 L64.6,31.4" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" />
+    <path android:pathData="M72.0,23.2 L67.8,23.2 L67.8,31.4 L72.2,31.4 M67.8,27.2 L71.4,27.2" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M68.2,21.0 L69.9,19.4 L71.6,21.0" android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:fillColor="#FFFFFF" android:pathData="M69.9,33.3a1.05,1.05 0 1,0 0,2.1a1.05,1.05 0 1,0 0,-2.1z" />
+    <path android:pathData="M74.6,23.2 L80.6,23.2 M77.6,23.2 L77.6,31.4" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+
+    <!-- Top-right small Âm-Dương accent (golden crescent moon + coral sun dot) -->
+    <path android:fillColor="#FF5A4E" android:pathData="M82,44.5a3.2,3.2 0 1,0 0,6.4a3.2,3.2 0 1,0 0,-6.4z" />
+    <path android:fillColor="#F59E0B" android:pathData="M78.5,43.8 C75.2,44.2 73.2,46.8 73.5,50.0 C73.8,52.8 76.2,54.8 79.0,54.5 C77.2,53.6 76.2,51.7 76.2,49.4 C76.2,47.1 77.1,45.0 78.5,43.8 Z" />
+    <path android:pathData="M 29,53.5 C 31,50.8 34,50 37,50 C 41,50 43,52.5 43,55.8 C 43,59.2 40,61.3 36,61.5 C 40.5,61.8 43.5,64.5 43.5,68 C 43.5,71.8 40.5,74 36,74 C 32.5,74 30,72.8 28.5,70.5" android:strokeColor="#1C1C1E" android:strokeWidth="6.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M 56.5,55.5 L 62.5,50 L 62.5,74 M 56.5,74 L 67.5,74" android:strokeColor="#1C1C1E" android:strokeWidth="6.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

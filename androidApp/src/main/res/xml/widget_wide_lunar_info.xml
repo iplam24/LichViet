@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/widget_wide_lunar"
+    android:previewImage="@drawable/ic_launcher_lichviet"
+    android:previewLayout="@layout/widget_wide_lunar"
+    android:minHeight="68dp"
+    android:minResizeHeight="56dp"
+    android:minWidth="250dp"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="1"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />
